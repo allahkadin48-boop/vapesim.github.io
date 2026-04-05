@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VapeSim.com - The Ultimate Vape Simulator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-blue: #00d4ff;
+            --neon-purple: #b829dd;
+            --neon-pink: #ff006e;
+            --dark-bg: #0a0a0f;
+            --panel-bg: rgba(20, 20, 30, 0.8);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(184, 41, 221, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 0, 110, 0.1) 0%, transparent 70%);
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Header */
+        header {
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: var(--neon-pink);
+            -webkit-text-fill-color: var(--neon-pink);
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-blue);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 30px;
+            padding: 30px 50px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--panel-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--neon-blue);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Device Selection */
+        .device-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .device-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .device-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .device-card:hover::before {
+            left: 100%;
+        }
+
+        .device-card:hover, .device-card.active {
+            border-color: var(--neon-blue);
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .device-card.active {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .device-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .device-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .device-specs {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* Simulator Area */
+        .simulator-container {
+            position: relative;
+            min-height: 600px;
+        }
+
+        #vapeCanvas {
+            width: 100%;
+            height: 500px;
+            border-radius: 20px;
+            background: radial-gradient(ellipse at center, rgba(30,30,40,1) 0%, rgba(10,10,15,1) 100%);
+            border: 2px solid rgba(255,255,255,0.1);
+            cursor: crosshair;
+        }
+
+        .controls-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            pointer-events: none;
+        }
+
+        .vape-btn {
+            width: 100%;
+            padding: 20px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vape-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .vape-btn:hover::before {
+            left: 100%;
+        }
+
+        .vape-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+
+        .vape-btn:active {
+            transform: translateY(0);
+        }
+
+        .vape-btn.active {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 20px rgba(255, 0, 110, 0.5); }
+            to { box-shadow: 0 0 40px rgba(255, 0, 110, 0.8); }
+        }
+
+        /* Settings */
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .setting-value {
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .flavor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .flavor-btn {
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.5rem;
+        }
+
+        .flavor-btn:hover, .flavor-btn.active {
+            border-color: var(--neon-purple);
+            background: rgba(184, 41, 221, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Stats Panel */
+        .stat-bar {
+            margin-bottom: 20px;
+        }
+
+        .stat-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stat-bar-fill {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .stat-bar-inner {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-bar-inner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .coil-temp { background: linear-gradient(90deg, #ff006e, #ff4d00); }
+        .battery-level { background: linear-gradient(90deg, #00d4ff, #00ff88); }
+        .e-liquid { background: linear-gradient(90deg, #b829dd, #00d4ff); }
+
+        /* Achievements */
+        .achievement-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .achievement.unlocked {
+            border-left-color: var(--neon-blue);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .achievement.unlocked .achievement-icon {
+            opacity: 1;
+        }
+
+        .achievement-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .achievement-info p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateX(5px);
+        }
+
+        .rank {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            width: 30px;
+            text-align: center;
+        }
+
+        .rank.gold { color: #ffd700; text-shadow: 0 0 10px #ffd700; }
+        .rank.silver { color: #c0c0c0; text-shadow: 0 0 10px #c0c0c0; }
+        .rank.bronze { color: #cd7f32; text-shadow: 0 0 10px #cd7f32; }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .user-score {
+            font-size: 0.85rem;
+            color: var(--neon-blue);
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .main-container {
+                grid-template-columns: 250px 1fr 250px;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .panel { margin-bottom: 20px; }
+            header { padding: 15px 20px; }
+            .logo { font-size: 1.8rem; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 4px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: -400px;
+            background: var(--panel-bg);
+            border-left: 4px solid var(--neon-blue);
+            padding: 20px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transition: right 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .notification.show {
+            right: 30px;
+        }
+
+        .notification-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-blue);
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .notification-text {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.95rem;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="floating-particles" id="particles"></div>
+
+    <header>
+        <div class="logo">VAPE<span>SIM</span>.com</div>
+        <nav>
+            <a href="#simulator">Simulator</a>
+            <a href="#devices">Devices</a>
+            <a href="#flavors">Flavors</a>
+            <a href="#community">Community</a>
+        </nav>
+        <div class="user-stats">
+            <div class="stat">
+                <div class="stat-value" id="totalPuffs">0</div>
+                <div class="stat-label">Total Puffs</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="cloudScore">0</div>
+                <div class="stat-label">Cloud Score</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Left Panel: Device Selection -->
+        <div class="panel">
+            <h3 class="panel-title">Devices</h3>
+            <div class="device-grid" id="deviceGrid">
+                <div class="device-card active" data-device="pod">
+                    <div class="device-icon">🔋</div>
+                    <div class="device-name">Pod System</div>
+                    <div class="device-specs">15W • MTL • Compact</div>
+                </div>
+                <div class="device-card" data-device="box">
+                    <div class="device-icon">🎛️</div>
+                    <div class="device-name">Box Mod</div>
+                    <div class="device-specs">80W • DTL • Advanced</div>
+                </div>
+                <div class="device-card" data-device="mech">
+                    <div class="device-icon">⚡</div>
+                    <div class="device-name">Mech Mod</div>
+                    <div class="device-specs">200W • Cloud • Pro</div>
+                </div>
+                <div class="device-card" data-device="squonk">
+                    <div class="device-icon">💧</div>
+                    <div class="device-name">Squonk</div>
+                    <div class="device-specs">100W • BF • Flavor</div>
+                </div>
+            </div>
+
+            <h3 class="panel-title" style="margin-top: 30px;">Achievements</h3>
+            <div class="achievement-list" id="achievementList">
+                <div class="achievement unlocked" id="ach-first-puff">
+                    <div class="achievement-icon">💨</div>
+                    <div class="achievement-info">
+                        <h4>First Puff</h4>
+                        <p>Take your first virtual puff</p>
+                    </div>
+                </div>
+                <div class="achievement" id="ach-cloud-chaser">
+                    <div class="achievement-icon">☁️</div>
+                    <div class="achievement-info">
+                        <h4>Cloud Chaser</h4>
+                        <p>Create 1000 clouds</p>
+                    </div>
+                </div>
+                <div class="achievement" id="ach-flavor-saver">
+                    <div class="achievement-icon">👅</div>
+                    <div class="achievement-info">
+                        <h4>Flavor Saver</h4>
+                        <p>Try all flavors</p>
+                    </div>
+                </div>
+                <div class="achievement" id="ach-master-vaper">
+                    <div class="achievement-icon">🏆</div>
+                    <div class="achievement-info">
+                        <h4>Master Vaper</h4>
+                        <p>Reach 10,000 puffs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel: Simulator -->
+        <div class="simulator-container">
+            <canvas id="vapeCanvas"></canvas>
+            <div class="controls-hint">Hold SPACE or Click & Hold to Vape • Move Mouse to Blow Clouds</div>
+
+            <button class="vape-btn" id="vapeBtn">HOLD TO VAPE</button>
+
+            <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="panel">
+                    <h3 class="panel-title">Current Stats</h3>
+                    <div class="stat-bar">
+                        <div class="stat-bar-label">
+                            <span>Coil Temperature</span>
+                            <span id="tempValue">25°C</span>
+                        </div>
+                        <div class="stat-bar-fill">
+                            <div class="stat-bar-inner coil-temp" id="tempBar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-label">
+                            <span>Battery</span>
+                            <span id="batteryValue">100%</span>
+                        </div>
+                        <div class="stat-bar-fill">
+                            <div class="stat-bar-inner battery-level" id="batteryBar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-label">
+                            <span>E-Liquid</span>
+                            <span id="liquidValue">100%</span>
+                        </div>
+                        <div class="stat-bar-fill">
+                            <div class="stat-bar-inner e-liquid" id="liquidBar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel-title">Session Data</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 10px;">
+                            <div style="font-size: 2rem; color: var(--neon-blue); font-family: 'Orbitron';" id="sessionPuffs">0</div>
+                            <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5);">Puffs</div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 10px;">
+                            <div style="font-size: 2rem; color: var(--neon-purple); font-family: 'Orbitron';" id="sessionTime">0:00</div>
+                            <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5);">Duration</div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 10px;">
+                            <div style="font-size: 2rem; color: var(--neon-pink); font-family: 'Orbitron';" id="avgCloud">0</div>
+                            <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5);">Avg Cloud</div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 10px;">
+                            <div style="font-size: 2rem; color: #00ff88; font-family: 'Orbitron';" id="bestTrick">-</div>
+                            <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5);">Best Trick</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Settings -->
+        <div>
+            <div class="panel">
+                <h3 class="panel-title">Settings</h3>
+
+                <div class="setting-group">
+                    <div class="setting-label">
+                        <span>Wattage</span>
+                        <span class="setting-value" id="wattageValue">15W</span>
+                    </div>
+                    <input type="range" id="wattage" min="5" max="200" value="15">
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-label">
+                        <span>Airflow</span>
+                        <span class="setting-value" id="airflowValue">50%</span>
+                    </div>
+                    <input type="range" id="airflow" min="0" max="100" value="50">
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-label">
+                        <span>Cloud Density</span>
+                        <span class="setting-value" id="densityValue">70%</span>
+                    </div>
+                    <input type="range" id="density" min="0" max="100" value="70">
+                </div>
+
+                <div class="setting-group">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 500;">Flavor</label>
+                    <div class="flavor-grid" id="flavorGrid">
+                        <button class="flavor-btn active" data-flavor="mango" title="Mango">🥭</button>
+                        <button class="flavor-btn" data-flavor="mint" title="Mint">🌿</button>
+                        <button class="flavor-btn" data-flavor="berry" title="Mixed Berry">🫐</button>
+                        <button class="flavor-btn" data-flavor="vanilla" title="Vanilla">🍦</button>
+                        <button class="flavor-btn" data-flavor="coffee" title="Coffee">☕</button>
+                        <button class="flavor-btn" data-flavor="tobacco" title="Tobacco">🍂</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top: 20px;">
+                <h3 class="panel-title">Leaderboard</h3>
+                <div id="leaderboard">
+                    <div class="leaderboard-item">
+                        <div class="rank gold">1</div>
+                        <div class="user-avatar">CV</div>
+                        <div class="user-info">
+                            <div class="user-name">CloudViper</div>
+                            <div class="user-score">2,847 clouds</div>
+                        </div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="rank silver">2</div>
+                        <div class="user-avatar">VM</div>
+                        <div class="user-info">
+                            <div class="user-name">VapeMaster</div>
+                            <div class="user-score">2,156 clouds</div>
+                        </div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="rank bronze">3</div>
+                        <div class="user-avatar">FG</div>
+                        <div class="user-info">
+                            <div class="user-name">FogGod</div>
+                            <div class="user-score">1,982 clouds</div>
+                        </div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="rank">4</div>
+                        <div class="user-avatar">NT</div>
+                        <div class="user-info">
+                            <div class="user-name">NebulaTrick</div>
+                            <div class="user-score">1,754 clouds</div>
+                        </div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="rank">5</div>
+                        <div class="user-avatar">YO</div>
+                        <div class="user-info">
+                            <div class="user-name">You</div>
+                            <div class="user-score" id="yourRank">0 clouds</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <div class="notification-title">Achievement Unlocked!</div>
+        <div class="notification-text" id="notificationText">You took your first puff!</div>
+    </div>
+
+    <script>
+        // VapeSim.com - Advanced Vape Simulator
+
+        // State Management
+        const state = {
+            isVaping: false,
+            device: 'pod',
+            wattage: 15,
+            airflow: 50,
+            density: 70,
+            flavor: 'mango',
+            coilTemp: 25,
+            battery: 100,
+            eLiquid: 100,
+            totalPuffs: parseInt(localStorage.getItem('totalPuffs')) || 0,
+            cloudScore: parseInt(localStorage.getItem('cloudScore')) || 0,
+            sessionPuffs: 0,
+            sessionStart: Date.now(),
+            flavorsTried: JSON.parse(localStorage.getItem('flavorsTried')) || ['mango'],
+            achievements: JSON.parse(localStorage.getItem('achievements')) || ['first-puff']
+        };
+
+        // Canvas Setup
+        const canvas = document.getElementById('vapeCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+        let particles = [];
+        let clouds = [];
+        let mouseX = 0;
+        let mouseY = 0;
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Particle System
+        class VapeParticle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.life = 1;
+                this.decay = 0.005 + Math.random() * 0.01;
+
+                const angle = (Math.random() - 0.5) * Math.PI;
+                const speed = Math.random() * 2 + 1;
+                this.vx = Math.sin(angle) * speed;
+                this.vy = -Math.abs(Math.cos(angle) * speed) - 1;
+
+                this.size = Math.random() * 10 + 5;
+                this.growth = 0.3;
+
+                // Color based on flavor
+                const colors = {
+                    mango: [255, 166, 0],
+                    mint: [0, 255, 150],
+                    berry: [150, 0, 255],
+                    vanilla: [255, 230, 180],
+                    coffee: [111, 78, 55],
+                    tobacco: [139, 90, 43]
+                };
+                this.color = colors[state.flavor] || colors.mango;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy *= 0.99;
+                this.vx *= 0.99;
+                this.size += this.growth;
+                this.life -= this.decay;
+
+                // Mouse influence
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 100) {
+                    this.vx += dx * 0.001;
+                    this.vy += dy * 0.001;
+                }
+
+                // Rise up
+                this.vy -= 0.02;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.life * 0.4;
+                const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+                gradient.addColorStop(0, `rgba(${this.color[0]}, ${this.color[1]}, ${this.color[2]}, 0.8)`);
+                gradient.addColorStop(0.5, `rgba(${this.color[0]}, ${this.color[1]}, ${this.color[2]}, 0.3)`);
+                gradient.addColorStop(1, `rgba(${this.color[0]}, ${this.color[1]}, ${this.color[2]}, 0)`);
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Cloud {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = 20;
+                this.life = 1;
+                this.vx = (Math.random() - 0.5) * 3;
+                this.vy = -2 - Math.random() * 2;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.size += 0.5;
+                this.life -= 0.003;
+                this.rotation += this.rotationSpeed;
+                this.vy *= 0.995;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.life * 0.3;
+
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size);
+                gradient.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+                gradient.addColorStop(0.5, 'rgba(200, 220, 255, 0.4)');
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Animation Loop
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 10, 15, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw device
+            drawDevice();
+
+            // Generate particles while vaping
+            if (state.isVaping && state.battery > 0 && state.eLiquid > 0) {
+                const particleCount = Math.floor(state.wattage / 10) + 1;
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new VapeParticle(
+                        canvas.width / 2 + (Math.random() - 0.5) * 20,
+                        canvas.height - 100,
+                        'vapor'
+                    ));
+                }
+
+                // Occasional cloud
+                if (Math.random() < 0.05 * (state.density / 50)) {
+                    clouds.push(new Cloud(canvas.width / 2, canvas.height - 150));
+                }
+
+                updateStats();
+            }
+
+            // Update and draw particles
+            particles = particles.filter(p => {
+                p.update();
+                p.draw();
+                return p.life > 0;
+            });
+
+            // Update and draw clouds
+            clouds = clouds.filter(c => {
+                c.update();
+                c.draw();
+                return c.life > 0;
+            });
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function drawDevice() {
+            const centerX = canvas.width / 2;
+            const bottomY = canvas.height - 50;
+
+            ctx.save();
+
+            // Device body
+            const gradient = ctx.createLinearGradient(centerX - 50, bottomY - 150, centerX + 50, bottomY);
+            gradient.addColorStop(0, '#2a2a3a');
+            gradient.addColorStop(0.5, '#1a1a2a');
+            gradient.addColorStop(1, '#0a0a15');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+
+            if (state.device === 'pod') {
+                ctx.roundRect(centerX - 30, bottomY - 120, 60, 120, 15);
+            } else if (state.device === 'box') {
+                ctx.roundRect(centerX - 50, bottomY - 140, 100, 140, 10);
+            } else if (state.device === 'mech') {
+                ctx.roundRect(centerX - 35, bottomY - 180, 70, 180, 20);
+            } else {
+                ctx.roundRect(centerX - 45, bottomY - 130, 90, 130, 12);
+            }
+
+            ctx.fill();
+
+            // Screen
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.roundRect(centerX - 25, bottomY - 100, 50, 40, 5);
+            ctx.fill();
+
+            // Screen content
+            ctx.fillStyle = state.isVaping ? '#00ff88' : '#00d4ff';
+            ctx.font = 'bold 20px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText(state.wattage + 'W', centerX, bottomY - 75);
+
+            // Fire button glow
+            if (state.isVaping) {
+                ctx.shadowColor = '#00ff88';
+                ctx.shadowBlur = 30;
+                ctx.fillStyle = 'rgba(0, 255, 136, 0.3)';
+                ctx.beginPath();
+                ctx.arc(centerX, bottomY - 40, 25, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Tank
+            ctx.fillStyle = 'rgba(200, 220, 255, 0.1)';
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(centerX - 20, bottomY - 180, 40, 60, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Liquid level
+            const liquidHeight = (state.eLiquid / 100) * 50;
+            ctx.fillStyle = state.flavor === 'mango' ? 'rgba(255, 166, 0, 0.6)' :
+                           state.flavor === 'mint' ? 'rgba(0, 255, 150, 0.6)' :
+                           state.flavor === 'berry' ? 'rgba(150, 0, 255, 0.6)' :
+                           state.flavor === 'vanilla' ? 'rgba(255, 230, 180, 0.6)' :
+                           state.flavor === 'coffee' ? 'rgba(111, 78, 55, 0.6)' :
+                           'rgba(139, 90, 43, 0.6)';
+            ctx.fillRect(centerX - 18, bottomY - 178 + (50 - liquidHeight), 36, liquidHeight);
+
+            // Drip tip
+            ctx.fillStyle = '#1a1a2a';
+            ctx.fillRect(centerX - 8, bottomY - 200, 16, 20);
+
+            ctx.restore();
+        }
+
+        // Stats Management
+        function updateStats() {
+            // Coil temperature
+            const targetTemp = 25 + (state.wattage * 1.5) + (state.isVaping ? 50 : 0);
+            state.coilTemp += (targetTemp - state.coilTemp) * 0.1;
+            document.getElementById('tempValue').textContent = Math.round(state.coilTemp) + '°C';
+            document.getElementById('tempBar').style.width = Math.min(100, (state.coilTemp / 300) * 100) + '%';
+
+            // Battery drain
+            if (state.isVaping) {
+                state.battery -= 0.02 * (state.wattage / 50);
+                if (state.battery < 0) state.battery = 0;
+            }
+            document.getElementById('batteryValue').textContent = Math.round(state.battery) + '%';
+            document.getElementById('batteryBar').style.width = state.battery + '%';
+
+            // E-liquid consumption
+            if (state.isVaping) {
+                state.eLiquid -= 0.01 * (state.wattage / 30);
+                if (state.eLiquid < 0) state.eLiquid = 0;
+            }
+            document.getElementById('liquidValue').textContent = Math.round(state.eLiquid) + '%';
+            document.getElementById('liquidBar').style.width = state.eLiquid + '%';
+        }
+
+        // Vaping Controls
+        const vapeBtn = document.getElementById('vapeBtn');
+
+        function startVaping() {
+            if (state.battery <= 0 || state.eLiquid <= 0) {
+                showNotification('Warning', state.battery <= 0 ? 'Battery depleted!' : 'E-liquid empty!');
+                return;
+            }
+            state.isVaping = true;
+            vapeBtn.classList.add('active');
+            vapeBtn.textContent = 'VAPE ACTIVE';
+        }
+
+        function stopVaping() {
+            state.isVaping = false;
+            vapeBtn.classList.remove('active');
+            vapeBtn.textContent = 'HOLD TO VAPE';
+
+            // Record puff
+            if (state.sessionPuffs === 0 || Math.random() > 0.7) {
+                state.sessionPuffs++;
+                state.totalPuffs++;
+                state.cloudScore += Math.floor(state.wattage * (state.density / 50));
+
+                localStorage.setItem('totalPuffs', state.totalPuffs);
+                localStorage.setItem('cloudScore', state.cloudScore);
+
+                updateDisplay();
+                checkAchievements();
+            }
+        }
+
+        vapeBtn.addEventListener('mousedown', startVaping);
+        vapeBtn.addEventListener('mouseup', stopVaping);
+        vapeBtn.addEventListener('mouseleave', stopVaping);
+        vapeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startVaping(); });
+        vapeBtn.addEventListener('touchend', stopVaping);
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !state.isVaping) {
+                e.preventDefault();
+                startVaping();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') {
+                stopVaping();
+            }
+        });
+
+        // Mouse tracking
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+        });
+
+        // Device Selection
+        document.querySelectorAll('.device-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.device-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                state.device = card.dataset.device;
+
+                // Update wattage range
+                const ranges = { pod: [5, 40], box: [5, 80], mech: [50, 200], squonk: [5, 100] };
+                const range = ranges[state.device];
+                document.getElementById('wattage').min = range[0];
+                document.getElementById('wattage').max = range[1];
+                state.wattage = Math.min(state.wattage, range[1]);
+                state.wattage = Math.max(state.wattage, range[0]);
+                document.getElementById('wattage').value = state.wattage;
+                document.getElementById('wattageValue').textContent = state.wattage + 'W';
+            });
+        });
+
+        // Settings
+        document.getElementById('wattage').addEventListener('input', (e) => {
+            state.wattage = parseInt(e.target.value);
+            document.getElementById('wattageValue').textContent = state.wattage + 'W';
+        });
+
+        document.getElementById('airflow').addEventListener('input', (e) => {
+            state.airflow = parseInt(e.target.value);
+            document.getElementById('airflowValue').textContent = state.airflow + '%';
+        });
+
+        document.getElementById('density').addEventListener('input', (e) => {
+            state.density = parseInt(e.target.value);
+            document.getElementById('densityValue').textContent = state.density + '%';
+        });
+
+        // Flavor Selection
+        document.querySelectorAll('.flavor-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.flavor-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.flavor = btn.dataset.flavor;
+
+                if (!state.flavorsTried.includes(state.flavor)) {
+                    state.flavorsTried.push(state.flavor);
+                    localStorage.setItem('flavorsTried', JSON.stringify(state.flavorsTried));
+                }
+            });
+        });
+
+        // Achievements
+        function checkAchievements() {
+            const newAchievements = [];
+
+            if (state.totalPuffs >= 1000 && !state.achievements.includes('cloud-chaser')) {
+                state.achievements.push('cloud-chaser');
+                newAchievements.push({ id: 'cloud-chaser', name: 'Cloud Chaser' });
+            }
+
+            if (state.flavorsTried.length >= 6 && !state.achievements.includes('flavor-saver')) {
+                state.achievements.push('flavor-saver');
+                newAchievements.push({ id: 'flavor-saver', name: 'Flavor Saver' });
+            }
+
+            if (state.totalPuffs >= 10000 && !state.achievements.includes('master-vaper')) {
+                state.achievements.push('master-vaper');
+                newAchievements.push({ id: 'master-vaper', name: 'Master Vaper' });
+            }
+
+            newAchievements.forEach(ach => {
+                document.getElementById('ach-' + ach.id).classList.add('unlocked');
+                showNotification('Achievement Unlocked!', `You earned: ${ach.name}`);
+            });
+
+            if (newAchievements.length > 0) {
+                localStorage.setItem('achievements', JSON.stringify(state.achievements));
+            }
+        }
+
+        function showNotification(title, text) {
+            const notif = document.getElementById('notification');
+            document.querySelector('.notification-title').textContent = title;
+            document.getElementById('notificationText').textContent = text;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 4000);
+        }
+
+        // Update Display
+        function updateDisplay() {
+            document.getElementById('totalPuffs').textContent = state.totalPuffs.toLocaleString();
+            document.getElementById('cloudScore').textContent = state.cloudScore.toLocaleString();
+            document.getElementById('sessionPuffs').textContent = state.sessionPuffs;
+            document.getElementById('yourRank').textContent = state.cloudScore.toLocaleString() + ' clouds';
+
+            const sessionTime = Math.floor((Date.now() - state.sessionStart) / 1000);
+            const mins = Math.floor(sessionTime / 60);
+            const secs = sessionTime % 60;
+            document.getElementById('sessionTime').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+            const avgCloud = state.sessionPuffs > 0 ? Math.round(state.cloudScore / state.sessionPuffs) : 0;
+            document.getElementById('avgCloud').textContent = avgCloud;
+        }
+
+        // Background particles
+        function createBackgroundParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize
+        createBackgroundParticles();
+        updateDisplay();
+        checkAchievements();
+        animate();
+
+        // Update session time
+        setInterval(updateDisplay, 1000);
+
+        // Recharge battery slowly
+        setInterval(() => {
+            if (!state.isVaping && state.battery < 100) {
+                state.battery = Math.min(100, state.battery + 1);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
